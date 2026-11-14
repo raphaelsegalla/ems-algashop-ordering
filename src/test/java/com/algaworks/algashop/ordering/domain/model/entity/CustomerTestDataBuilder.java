@@ -53,7 +53,7 @@ public class CustomerTestDataBuilder {
                 .archived(false)
                 .registeredAt(OffsetDateTime.now())
                 .archivedAt(null)
-                .loyaltyPoints(new LoyaltyPoints(10))
+                .loyaltyPoints(LoyaltyPoints.ZERO)
                 .address(Address.builder()
                         .street("Bourbon Street")
                         .number("1134")

@@ -74,9 +74,12 @@ public class Customer implements AggregateRoot<CustomerId> {
         this.setAddress(address);
     }
 
-    public void addLoyaltyPoints(LoyaltyPoints loayltyPointsAdded) {
+    public void addLoyaltyPoints(LoyaltyPoints loyaltyPointsAdded) {
         verifyIfChangeable();
-        this.setLoyaltyPoints(this.loyaltyPoints.add(loayltyPointsAdded));
+        if (loyaltyPointsAdded.equals(LoyaltyPoints.ZERO)) {
+            return;
+        }
+        this.setLoyaltyPoints(this.loyaltyPoints.add(loyaltyPointsAdded));
     }
 
     public void archive() {
