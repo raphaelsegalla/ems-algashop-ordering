@@ -67,7 +67,7 @@ public class CustomerTestDataBuilder {
                 .id(DEFAULT_CUSTOMER_ID)
                 .fullName(new FullName("Anonymous", "Anonymous"))
                 .birthDate(null)
-                .email(new Email(UUID.randomUUID() + "@anounymous.com"))
+                .email(new Email(UUID.randomUUID() + "@anonymous.com"))
                 .phone(new Phone("000-000-0000"))
                 .document(new Document("000-00-0000"))
                 .promotionNotificationsAllowed(false)
