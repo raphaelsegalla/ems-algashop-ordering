@@ -1,16 +1,20 @@
 package com.algaworks.algashop.ordering.application.customer.management;
 
-import com.algaworks.algashop.ordering.domain.model.customer.CustomerArchivedException;
-import com.algaworks.algashop.ordering.domain.model.customer.CustomerEmailIsInUseException;
-import com.algaworks.algashop.ordering.domain.model.customer.CustomerNotFoundException;
+import com.algaworks.algashop.ordering.application.customer.notification.CustomerNotificationApplicationService;
+import com.algaworks.algashop.ordering.domain.model.customer.*;
+import com.algaworks.algashop.ordering.infrastructure.listener.customer.CustomerEventListener;
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.Test;
+import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.util.UUID;
+
+import static com.algaworks.algashop.ordering.application.customer.notification.CustomerNotificationApplicationService.*;
 
 @SpringBootTest
 @Transactional
@@ -19,8 +23,14 @@ class CustomerManagementApplicationServiceIT {
     @Autowired
     private CustomerManagementApplicationService customerManagementApplicationService;
 
+    @MockitoSpyBean
+    private CustomerEventListener customerEventListener;
+
+    @MockitoSpyBean
+    private CustomerNotificationApplicationService customerNotificationService;
+
     @Test
-    public void shouldRegister() {
+    void shouldRegister() {
         CustomerInput input = CustomerInputTestDataBuilder.aCustomer().build();
 
         UUID customerId = customerManagementApplicationService.create(input);
@@ -45,10 +55,15 @@ class CustomerManagementApplicationServiceIT {
 
 
         Assertions.assertThat(customerOutput.getRegisteredAt()).isNotNull();
+
+        Mockito.verify(customerEventListener).listen(Mockito.any(CustomerRegisteredEvent.class));
+        Mockito.verify(customerEventListener, Mockito.never()).listen(Mockito.any(CustomerArchivedEvent.class));
+
+        Mockito.verify(customerNotificationService).notifyNewRegistration(Mockito.any(NotifyNewRegistrationInput.class));
     }
 
     @Test
-    public void shouldUpdate() {
+    void shouldUpdate() {
         CustomerInput input = CustomerInputTestDataBuilder.aCustomer().build();
         CustomerUpdateInput updateInput = CustomerUpdateInputTestDataBuilder.aCustomerUpdate().build();
 
@@ -78,7 +93,7 @@ class CustomerManagementApplicationServiceIT {
     }
 
     @Test
-    public void shouldArchiveCustomer() {
+    void shouldArchiveCustomer() {
         CustomerInput input = CustomerInputTestDataBuilder.aCustomer().build();
         UUID customerId = customerManagementApplicationService.create(input);
         Assertions.assertThat(customerId).isNotNull();
@@ -115,7 +130,7 @@ class CustomerManagementApplicationServiceIT {
     }
 
     @Test
-    public void shouldThrowCustomerNotFoundExceptionWhenArchivingNonExistingCustomer() {
+    void shouldThrowCustomerNotFoundExceptionWhenArchivingNonExistingCustomer() {
         UUID nonExistingId = UUID.randomUUID();
 
         Assertions.assertThatExceptionOfType(CustomerNotFoundException.class)
@@ -123,7 +138,7 @@ class CustomerManagementApplicationServiceIT {
     }
 
     @Test
-    public void shouldThrowCustomerArchivedExceptionWhenArchivingAlreadyArchivedCustomer() {
+    void shouldThrowCustomerArchivedExceptionWhenArchivingAlreadyArchivedCustomer() {
         CustomerInput input = CustomerInputTestDataBuilder.aCustomer().build();
         UUID customerId = customerManagementApplicationService.create(input);
         Assertions.assertThat(customerId).isNotNull();
@@ -135,7 +150,7 @@ class CustomerManagementApplicationServiceIT {
     }
 
     @Test
-    public void shouldChangeEmail() {
+    void shouldChangeEmail() {
         CustomerInput input = CustomerInputTestDataBuilder.aCustomer().build();
         UUID customerId = customerManagementApplicationService.create(input);
         String newEmail = "john.doe@newemail.com";
@@ -147,7 +162,7 @@ class CustomerManagementApplicationServiceIT {
     }
 
     @Test
-    public void shouldThrowCustomerNotFoundExceptionWhenChangingEmailOfNonExistingCustomer() {
+    void shouldThrowCustomerNotFoundExceptionWhenChangingEmailOfNonExistingCustomer() {
         UUID nonExistingId = UUID.randomUUID();
 
         Assertions.assertThatExceptionOfType(CustomerNotFoundException.class)
@@ -155,7 +170,7 @@ class CustomerManagementApplicationServiceIT {
     }
 
     @Test
-    public void shouldThrowCustomerArchivedExceptionWhenChangingEmailOfArchivedCustomer() {
+    void shouldThrowCustomerArchivedExceptionWhenChangingEmailOfArchivedCustomer() {
         CustomerInput input = CustomerInputTestDataBuilder.aCustomer().build();
         UUID customerId = customerManagementApplicationService.create(input);
         customerManagementApplicationService.archive(customerId);
@@ -165,7 +180,7 @@ class CustomerManagementApplicationServiceIT {
     }
 
     @Test
-    public void shouldThrowIllegalArgumentExceptionWhenChangingEmailToInvalidFormat() {
+    void shouldThrowIllegalArgumentExceptionWhenChangingEmailToInvalidFormat() {
         CustomerInput input = CustomerInputTestDataBuilder.aCustomer().build();
         UUID customerId = customerManagementApplicationService.create(input);
 
@@ -174,7 +189,7 @@ class CustomerManagementApplicationServiceIT {
     }
 
     @Test
-    public void shouldThrowCustomerEmailIsInUseExceptionWhenChangingEmailToExistingEmail() {
+    void shouldThrowCustomerEmailIsInUseExceptionWhenChangingEmailToExistingEmail() {
         CustomerInput firstInput = CustomerInputTestDataBuilder.aCustomer().build();
         CustomerInput secondInput = CustomerInputTestDataBuilder.aCustomer()
                 .email("janedoe@email.com")
