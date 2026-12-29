@@ -4,7 +4,6 @@ import com.algaworks.algashop.ordering.application.customer.loyaltypoints.Custom
 import com.algaworks.algashop.ordering.application.customer.notification.CustomerNotificationApplicationService;
 import com.algaworks.algashop.ordering.application.customer.notification.CustomerNotificationApplicationService.NotifyNewRegistrationInput;
 import com.algaworks.algashop.ordering.domain.model.customer.CustomerArchivedEvent;
-import com.algaworks.algashop.ordering.domain.model.customer.CustomerLoyaltyPointsService;
 import com.algaworks.algashop.ordering.domain.model.customer.CustomerRegisteredEvent;
 import com.algaworks.algashop.ordering.domain.model.order.OrderReadyEvent;
 import lombok.RequiredArgsConstructor;
