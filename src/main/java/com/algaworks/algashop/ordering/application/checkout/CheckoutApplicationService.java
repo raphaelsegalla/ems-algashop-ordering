@@ -7,6 +7,7 @@ import com.algaworks.algashop.ordering.domain.model.order.Orders;
 import com.algaworks.algashop.ordering.domain.model.order.PaymentMethod;
 import com.algaworks.algashop.ordering.domain.model.order.shipping.OriginAddressService;
 import com.algaworks.algashop.ordering.domain.model.order.shipping.ShippingCostService;
+import com.algaworks.algashop.ordering.domain.model.order.shipping.ShippingCostService.CalculationResult;
 import com.algaworks.algashop.ordering.domain.model.product.Product;
 import com.algaworks.algashop.ordering.domain.model.product.ProductCatalogService;
 import com.algaworks.algashop.ordering.domain.model.product.ProductId;
@@ -47,10 +48,12 @@ public class CheckoutApplicationService {
 
         var shippingCalculationResult = calculateShippingCost(input.getShipping());
 
-        Order order = checkoutService.checkout(shoppingCart,
+        Order order = checkoutService.checkout(
+                shoppingCart,
                 billingInputDisassembler.toDomainModel(input.getBilling()),
                 shippingInputDisassembler.toDomainModel(input.getShipping(), shippingCalculationResult),
-                paymentMethod);
+                paymentMethod
+        );
 
         orders.add(order);
         shoppingCarts.add(shoppingCart);
@@ -58,7 +61,7 @@ public class CheckoutApplicationService {
         return order.id().toString();
     }
 
-    private ShippingCostService.CalculationResult calculateShippingCost(ShippingInput shipping) {
+    private CalculationResult calculateShippingCost(ShippingInput shipping) {
         ZipCode origin = originAddressService.originAddress().zipCode();
         ZipCode destination = new ZipCode(shipping.getAddress().getZipCode());
         return shippingCostService.calculate(new ShippingCostService.CalculationRequest(origin, destination));
