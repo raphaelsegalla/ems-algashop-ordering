@@ -44,8 +44,8 @@ public class OrderPersistenceEntityDisassembler {
                 .readyAt(persistenceEntity.getReadyAt())
                 .items(new HashSet<>())
                 .version(persistenceEntity.getVersion())
-                .shipping(toShippingValueObject(persistenceEntity.getShipping()))
-                .billing(toBillingValueObject(persistenceEntity.getBilling()))
+//                .shipping(toShippingValueObject(persistenceEntity.getShipping()))
+//                .billing(toBillingValueObject(persistenceEntity.getBilling()))
                 .items(toDomainEntity(persistenceEntity.getItems()))
                 .build();
     }

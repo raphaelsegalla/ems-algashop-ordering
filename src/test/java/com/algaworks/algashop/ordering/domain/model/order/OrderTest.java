@@ -141,12 +141,15 @@ class OrderTest {
     void givenDraftOrder_whenChangeShipping_shouldAllowChange() {
 
         Shipping shipping = OrderTestDataBuilder.aShipping();
-
         Order order = Order.draft(new CustomerId());
+        Money expectedTotalAmount = order.totalAmount().add(shipping.cost());
 
         order.changeShipping(shipping);
 
-        assertWith(order, o -> assertThat(o.shipping()).isEqualTo(shipping));
+        assertWith(order,
+                o -> assertThat(o.shipping()).isEqualTo(shipping),
+                o -> assertThat(o.totalAmount()).isEqualTo(expectedTotalAmount)
+        );
     }
 
     @Test
@@ -206,7 +209,7 @@ class OrderTest {
         order.changeShipping(shipping);
 
         Assertions.assertWith(order,
-                o -> Assertions.assertThat(o.totalAmount()).isEqualTo(new Money("500.00")),
+                o -> Assertions.assertThat(o.totalAmount()).isEqualTo(new Money("510.00")),
                 o -> Assertions.assertThat(o.totalItems()).isEqualTo(new Quantity(5)),
                 o -> Assertions.assertThat(o.paymentMethod()).isEqualTo(PaymentMethod.CREDIT_CARD),
                 o -> Assertions.assertThat(o).isNotNull(),
